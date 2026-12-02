@@ -642,8 +642,8 @@ footer{border-top:1px solid var(--line);padding-block:26px;margin-top:8px}
 .foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--body);font-size:11px;color:var(--ink-3);letter-spacing:0}
 
 /* ---------- track map ---------- */
-#track{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:rgba(14,18,23,.9);
-  border:1px solid var(--line-hot);border-radius:var(--r);padding:10px 11px 8px;backdrop-filter:blur(8px);width:160px}
+#track{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:rgba(14,18,23,.95);
+  border:1px solid var(--line-hot);border-radius:var(--r);padding:10px 11px 8px;width:160px}
 #track .tl{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
 #track .tl b{color:var(--amber);font-weight:500;letter-spacing:.1em}
@@ -657,8 +657,8 @@ footer{border-top:1px solid var(--line);padding-block:26px;margin-top:8px}
 #track .sf{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:2 2}
 
 /* ---------- HUD with shift lights ---------- */
-#hud{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:rgba(14,18,23,.9);
-  border:1px solid var(--line-hot);border-radius:var(--r);padding:9px 11px;font-family:var(--mono);backdrop-filter:blur(8px);width:132px}
+#hud{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:rgba(14,18,23,.95);
+  border:1px solid var(--line-hot);border-radius:var(--r);padding:9px 11px;font-family:var(--mono);width:132px}
 .leds{display:flex;gap:4px;margin-bottom:9px}
 .leds i{flex:1;height:7px;border-radius:2px;background:#1A1E24;transition:background .08s,box-shadow .08s}
 .leds i.on.g{background:var(--led-g);box-shadow:0 0 6px var(--led-g)}
@@ -671,7 +671,7 @@ footer{border-top:1px solid var(--line);padding-block:26px;margin-top:8px}
 #hud .spd b{color:var(--ink);font-weight:500}
 
 /* ---------- scroll shift: things drive in and out ---------- */
-.sx{will-change:transform,opacity}
+/* no will-change here: JS only sets a transform while a section slides in or out, and a standing layer per section costs memory */
 
 /* the circuit map and HUD live in the side margins, so they only show when the margins are wide enough to hold them */
 @media (max-width:1439px){#track,#hud{display:none}}
@@ -874,9 +874,10 @@ a.marque:hover .mq-g{box-shadow:0 0 0 1px var(--amber)}
   border-radius:99px;background:rgba(242,169,0,.08);font-size:14.5px;line-height:1.3;color:var(--ink)}
 .avail b{font-weight:600;color:var(--amber)}
 .av-sep{color:var(--ink-3)}
-.av-dot{width:8px;height:8px;border-radius:50%;background:#36C27A;box-shadow:0 0 0 0 rgba(54,194,122,.6);animation:avPulse 2.2s infinite}
-@keyframes avPulse{0%{box-shadow:0 0 0 0 rgba(54,194,122,.55)}70%{box-shadow:0 0 0 8px rgba(54,194,122,0)}100%{box-shadow:0 0 0 0 rgba(54,194,122,0)}}
-.calm .av-dot{animation:none}
+.av-dot{position:relative;width:8px;height:8px;border-radius:50%;background:#36C27A}
+.av-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#36C27A;opacity:0;animation:avPulse 2.2s infinite}
+@keyframes avPulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(3);opacity:0}100%{transform:scale(3);opacity:0}}
+.calm .av-dot::after{animation:none}
 @media (max-width:520px){
   .avail{border-radius:10px;font-size:14px}
   .avail .av-sep2{display:none}
@@ -1697,7 +1698,7 @@ nav.links a{font-size:14px;font-weight:500}
     if(!renderer.getContext()) return null;
 
     var small = Math.min(window.innerWidth, window.innerHeight) < 700;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
@@ -1774,7 +1775,7 @@ nav.links a{font-size:14px;font-weight:500}
     var key = new T.SpotLight(C("#EEF2FF"), 1.7, 200, .62, .7, 1);   /* floodlights over the main grandstand: shadows fall across the track */
     key.position.set(-30, 42, -20); key.target.position.set(1, 0, -20);
     key.castShadow = true;
-    key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    key.shadow.mapSize.set(1024, 1024);                 /* 2048 looked the same at this size and cost ~40 MB more */
     key.shadow.camera.near = 20; key.shadow.camera.far = 120;
     key.shadow.bias = -.0006; key.shadow.normalBias = .02;
     add(key); add(key.target);
@@ -2535,13 +2536,13 @@ nav.links a{font-size:14px;font-weight:500}
 
   /* ============ background glow that follows the cursor (mouse/trackpad only) ============ */
   if(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches){
-    var gx = 0, gy = 0, gq = 0;
+    var gx = 0, gy = 0, gq = 0, glowEls = document.querySelectorAll(".bg-lit,.bg-wash");
     window.addEventListener("pointermove", function(e){
       if(e.pointerType !== "mouse") return;
       gx = e.clientX; gy = e.clientY;
       if(!gq) gq = requestAnimationFrame(function(){
         gq = 0;
-        root.style.setProperty("--mx", gx + "px"); root.style.setProperty("--my", gy + "px");
+        for(var gi = 0; gi < glowEls.length; gi++){ glowEls[gi].style.setProperty("--mx", gx + "px"); glowEls[gi].style.setProperty("--my", gy + "px"); }
         root.classList.add("glow-on");
       });
     }, {passive:true});
@@ -2785,8 +2786,9 @@ nav.links a{font-size:14px;font-weight:500}
     if(reduced) return;
     var vh = window.innerHeight;
     var travel = Math.min(130, window.innerWidth * 0.1);
-    sx.forEach(function(el){
-      var r = el.getBoundingClientRect();
+    var rects = sx.map(function(el){ return el.getBoundingClientRect(); });
+    sx.forEach(function(el, i){
+      var r = rects[i];
       var dir = parseFloat(el.getAttribute("data-dir") || "1");
       /* entering from the bottom: slide in from the side */
       var inAmt = Math.min(Math.max((r.top - vh * 0.7) / (vh * 0.3), 0), 1);
@@ -2870,14 +2872,14 @@ nav.links a{font-size:14px;font-weight:500}
   }
 
   /* ============ hero telemetry trace ============ */
-  var cv = $("trace"), traceOn = false;
-  window.__startTrace = function(){
-    if(traceOn || !cv) return; traceOn = true;
-    var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), t = 0;
+  /* draws only while the hero is on screen and motion is on, instead of every frame for as long as the page is open */
+  (function(){
+    var cv = $("trace"); if(!cv) return;
+    var ctx = null, W = 0, H = 0, dpr = 1, t = 0, on = false, seen = true;
     function size(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); window.addEventListener("resize", size);
     function wave(x, ph, a){ return Math.sin(x * .012 + ph) * a + Math.sin(x * .031 + ph * 1.7) * a * .42 + Math.sin(x * .006 + ph * .6) * a * .7; }
-    (function draw(){
+    function draw(){
+      if(reduced || !seen){ on = false; return; }
       ctx.clearRect(0, 0, W, H);
       [{c:paintCache.a,a:.85,amp:H*.2,off:H*.55,ph:t*.9,w:1.6},{c:paintCache.b,a:.55,amp:H*.14,off:H*.68,ph:t*.62,w:1.2},{c:paintCache.c,a:.35,amp:H*.09,off:H*.8,ph:t*1.25,w:1}]
       .forEach(function(L){
@@ -2887,8 +2889,17 @@ nav.links a{font-size:14px;font-weight:500}
       });
       t += .012 + Math.min(vel, 60) * .0009; /* traces speed up while you scroll */
       requestAnimationFrame(draw);
-    })();
-  };
+    }
+    window.__startTrace = function(){
+      if(on || reduced || !seen) return;
+      if(!ctx){
+        ctx = cv.getContext("2d"); dpr = Math.min(window.devicePixelRatio || 1, 2);
+        size(); window.addEventListener("resize", size);
+        if("IntersectionObserver" in window) new IntersectionObserver(function(es){ seen = es[0].isIntersecting; if(seen) window.__startTrace(); }).observe(cv);
+      }
+      on = true; requestAnimationFrame(draw);
+    };
+  })();
   if(!reduced) window.__startTrace();
   window.__frame = frame;
 })();
