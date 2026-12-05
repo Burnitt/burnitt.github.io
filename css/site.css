@@ -924,6 +924,7 @@ nav.links a{font-size:14px;font-weight:500}
 .ft-gh span{font-size:12.5px;color:var(--ink-3)}
 .ft-gh::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
 .ft-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (min-width:1001px){.ft-grid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}} /* a 4-photo group fills the row */
 @media (max-width:1000px){.ft-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:760px){.ft-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.ft-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
