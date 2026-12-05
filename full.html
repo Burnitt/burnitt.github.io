@@ -249,12 +249,13 @@
           <div class="lap-peek"><div class="lap-peek-in">
             <p class="lap-about">Student design team building a powered lower-body exoskeleton for the international ACE competition.</p>
             <div class="lap-more" id="lap1-more"><div class="lap-more-in"><ul>
-              <li>Embedded C for the STM32 (Nucleo-F446RE) joint controllers, which read the joint IMUs and drive CubeMars AK70-9 motors over CAN.</li>
+              <li>Embedded C for the STM32 (Nucleo-F446RE) controller at each hip and knee. Each one reads an IMU (a motion sensor that tracks how the leg is moving) and drives a CubeMars AK70-9 motor over CAN, so the suit can add torque to help the wearer walk.</li>
               <li>Wrote and brought up an SPI driver for the LSM6DSO32 IMU, after showing SPI reads it about 17× faster than I²C.</li>
-              <li>Flashed and debugged all four joint controllers at a full-suit test, then analysed its logs for the ML and Electrical teams.</li>
+              <li>At a full-suit test, flashed and debugged all four joint controllers, and caught a hip running the wrong joint's firmware from its sensor logs.</li>
+              <li>Analysed the test's 8 logs (40–90% assist) to check whether the torque the ML model asked for actually reached each hip motor as current, and reported findings to the ML and Electrical teams.</li>
             </ul></div></div>
           </div></div>
-          <button class="lap-toggle" type="button" aria-expanded="false" aria-controls="lap1-more">Show more<span>3</span></button>
+          <button class="lap-toggle" type="button" aria-expanded="false" aria-controls="lap1-more">Show more<span>4</span></button>
         </div>
       </article>
       <article class="lap sx" data-dir="-1">
