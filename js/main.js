@@ -15,7 +15,6 @@
    nav.js         in-page links, nav highlight
    experience.js  experience rows
    skills.js      setup sheet folders and photo groups
-   mbar.js        floating action buttons on phones
    resume-view.js #resume view
    hud.js         counters, shift lights, circuit map
    scroll.js      everything that follows the scroll position
@@ -38,7 +37,6 @@ import { initHud } from "./hud.js";
 import { initScroll } from "./scroll.js";
 import { startTrace } from "./trace.js";
 import { initVisits } from "./visits.js";
-import { initMbar } from "./mbar.js";
 
 initMotion();
 initGrid();
@@ -60,4 +58,3 @@ initScroll();
 initNavHighlight();
 if(!state.reduced) startTrace();
 initVisits();
-initMbar();
