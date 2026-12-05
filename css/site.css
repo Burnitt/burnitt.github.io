@@ -794,16 +794,26 @@ nav.links a.nav-cv{display:inline-block}
 .foot-x{color:var(--ink-2);border-bottom:1px solid var(--line-hot)}
 .foot-x:hover{color:var(--amber);border-color:var(--amber)}
 
-/* phones: a slim bar with Resume plus GitHub, LinkedIn and Email icons, hidden while a pit board or the resume is open */
+/* phones: floating Resume, GitHub, LinkedIn and Email buttons with no bar behind them.
+   They slide away while scrolling down, come back on the way up, and hide while a pit board or the resume is open */
 .mbar{display:none}
 @media (max-width:640px){
-  .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:70;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom,0px));
-    background:rgba(10,12,15,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
-  .mbar .btn{justify-content:center;padding:11px 10px}
-  .mbar .btn.cv{flex:1}
+  .mbar{display:flex;justify-content:center;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:70;
+    padding:0 var(--gut) calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none;
+    transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
+  .mbar.away{transform:translateY(calc(100% + 12px));opacity:0}
+  .mbar .btn{pointer-events:auto;justify-content:center;height:46px;padding:0 18px;border-radius:999px;
+    background:rgba(18,22,27,.72);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+    border-color:rgba(255,255,255,.12);box-shadow:0 8px 22px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.06) inset;
+    -webkit-tap-highlight-color:transparent;transition:transform .15s,background .18s,border-color .18s}
   .mbar .btn svg{width:16px;height:16px;flex:none}
-  .mbar .btn.ic{width:46px;padding:11px 0}
-  .mbar .btn.ic svg{width:18px;height:18px}
+  .mbar .btn.ic{width:46px;padding:0}
+  .mbar .btn.ic svg{width:19px;height:19px}
+  .mbar .btn.primary{background:var(--maroon);border-color:transparent}
+  .mbar .btn:hover{transform:none}
+  .mbar .btn:active{transform:scale(.92)}
+  .mbar .btn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  html.calm .mbar{transition:none}
   html.cv-open .mbar,html.pit-open .mbar{display:none}
   footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
